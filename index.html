@@ -1,0 +1,465 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ustadz Quote Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #25c4ff, #020614 55%, #000000 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #f6f8ff;
+    }
+
+    .glow {
+      box-shadow:
+        0 0 30px rgba(0, 196, 255, 0.5),
+        0 0 60px rgba(0, 120, 255, 0.4);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(5, 12, 38, 0.96);
+      border-radius: 22px;
+      border: 1px solid rgba(82, 187, 255, 0.7);
+      padding: 24px 22px 26px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0 0, rgba(0, 196, 255, 0.35), transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(0, 255, 190, 0.25), transparent 55%);
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .header {
+      margin-bottom: 16px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .title-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(112, 224, 182, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background:
+        radial-gradient(circle at 30% 0, rgba(112, 224, 182, 1), transparent 55%),
+        radial-gradient(circle at 70% 100%, rgba(0, 196, 255, 1), transparent 55%);
+      box-shadow:
+        0 0 20px rgba(112, 224, 182, 0.9),
+        0 0 35px rgba(0, 196, 255, 0.8);
+    }
+
+    .title-icon span {
+      transform: translateY(1px);
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: #a9c5ff;
+    }
+
+    form {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #cdd9ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label span.hint {
+      font-size: 11px;
+      color: #7de5c6;
+      opacity: 0.9;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      resize: vertical;
+      border-radius: 16px;
+      border: 1px solid rgba(96, 155, 255, 0.9);
+      padding: 10px 12px;
+      font-size: 13px;
+      background:
+        radial-gradient(circle at 0 0, rgba(0, 196, 255, 0.18), transparent 60%),
+        linear-gradient(135deg, rgba(5, 12, 38, 0.97), rgba(5, 20, 60, 0.98));
+      color: #f6f8ff;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.08s ease;
+    }
+
+    textarea::placeholder {
+      color: rgba(180, 197, 255, 0.6);
+    }
+
+    textarea:focus {
+      border-color: rgba(144, 211, 255, 1);
+      box-shadow:
+        0 0 0 1px rgba(96, 155, 255, 0.7),
+        0 0 20px rgba(0, 196, 255, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .char-counter {
+      font-size: 11px;
+      color: #8fa5ff;
+      text-align: right;
+      margin-top: -4px;
+    }
+
+    button {
+      margin-top: 6px;
+      width: 100%;
+      border-radius: 999px;
+      border: none;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      background: radial-gradient(circle at 0 0, #00ffc6, #00b0ff);
+      color: #021019;
+      box-shadow:
+        0 0 25px rgba(0, 255, 198, 0.75),
+        0 0 45px rgba(0, 166, 255, 0.85);
+      transition: transform 0.08s ease, box-shadow 0.12s ease, opacity 0.1s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow:
+        0 0 32px rgba(0, 255, 198, 0.9),
+        0 0 60px rgba(0, 166, 255, 0.9);
+    }
+
+    button:active {
+      transform: translateY(0) scale(0.99);
+      box-shadow:
+        0 0 16px rgba(0, 210, 170, 0.75),
+        0 0 32px rgba(0, 140, 240, 0.75);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      box-shadow:
+        0 0 14px rgba(0, 210, 170, 0.6),
+        0 0 24px rgba(0, 140, 240, 0.6);
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 12px;
+      min-height: 16px;
+    }
+
+    .status.info {
+      color: #a9d3ff;
+    }
+
+    .status.error {
+      color: #ff9eb3;
+    }
+
+    .status.success {
+      color: #9dffd2;
+    }
+
+    .status .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      margin-right: 6px;
+      background: #a9d3ff;
+      box-shadow: 0 0 10px rgba(169, 211, 255, 0.8);
+    }
+
+    .status.error .dot {
+      background: #ff6b93;
+      box-shadow: 0 0 10px rgba(255, 107, 147, 0.8);
+    }
+
+    .status.success .dot {
+      background: #5dffb6;
+      box-shadow: 0 0 10px rgba(93, 255, 182, 0.8);
+    }
+
+    .result {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(126, 173, 255, 0.5);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-title {
+      font-size: 13px;
+      color: #ccd9ff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preview-wrapper {
+      margin-top: 4px;
+      border-radius: 18px;
+      padding: 8px;
+      background:
+        radial-gradient(circle at 0 0, rgba(0, 196, 255, 0.2), transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(0, 255, 190, 0.16), transparent 60%);
+      border: 1px solid rgba(98, 165, 255, 0.9);
+      max-height: 430px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .preview-wrapper img {
+      max-width: 100%;
+      border-radius: 14px;
+      display: block;
+    }
+
+    .download-link {
+      font-size: 12px;
+      text-decoration: none;
+      color: #03141e;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #7affda, #42d7ff);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 0 14px rgba(122, 255, 218, 0.85);
+    }
+
+    .download-link:hover {
+      box-shadow: 0 0 20px rgba(122, 255, 218, 1);
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 11px;
+      text-align: center;
+      color: #7fa1ff;
+      opacity: 0.95;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 20px 16px 22px;
+        border-radius: 18px;
+      }
+
+      h1 {
+        font-size: 18px;
+      }
+
+      .subtitle {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card glow">
+    <div class="header">
+      <div class="title-row">
+        <div class="title-icon">
+          <span>🕌</span>
+        </div>
+        <div>
+          <h1>𝐔𝐬𝐭𝐚𝐝𝐳 𝐐𝐮𝐨𝐭𝐞 𝐆𝐞𝐧𝐞𝐫𝐞𝐚𝐭𝐨𝐫</h1>
+          <p class="subtitle">𝐓𝐮𝐥𝐢𝐬 𝐤𝐚𝐭𝐚-𝐤𝐚𝐭𝐚,𝐨𝐭𝐨𝐦𝐚𝐭𝐢𝐬 𝐣𝐚𝐝𝐢 𝐩𝐨𝐬𝐭𝐞𝐫 𝐧𝐚𝐬𝐢𝐡𝐚𝐭 𝐮𝐬𝐝𝐚𝐭𝐳.</p>
+        </div>
+      </div>
+    </div>
+
+    <form id="ustadzForm">
+      <div class="field-group">
+        <label for="quoteInput">
+          𝐊𝐚𝐭𝐚-𝐊𝐚𝐭𝐚
+          <span class="hint"></span>
+        </label>
+        <textarea
+          id="quoteInput"
+          maxlength="180"
+          placeholder="Contoh: &quot;𝐔𝐬𝐭𝐚𝐝𝐳 𝐌𝐚𝐛𝐚𝐫 𝐊𝐮𝐲&quot;"
+          required
+        ></textarea>
+        <div class="char-counter" id="charCounter">0 / 180</div>
+      </div>
+
+      <button type="submit" id="submitBtn">Generate Poster</button>
+
+      <div id="status" class="status info"></div>
+    </form>
+
+    <div id="result" class="result">
+      <div class="result-title">
+        <span>Hasil poster ustadz</span>
+        <a id="downloadLink" class="download-link" href="#" download="ustadz_quote.jpg" style="display:none;">
+          ⬇️ Download
+        </a>
+      </div>
+      <div class="preview-wrapper">
+        <img id="resultImage" alt="Poster ustadz dari quote kamu" />
+      </div>
+    </div>
+
+    <div class="footer-note">
+      ᴘᴏᴡᴇʀᴇᴅ ᴊs • ʜᴛᴍʟ ʙʏ ʀᴀʏ✨
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("ustadzForm");
+    const quoteInput = document.getElementById("quoteInput");
+    const charCounter = document.getElementById("charCounter");
+    const statusEl = document.getElementById("status");
+    const resultEl = document.getElementById("result");
+    const resultImg = document.getElementById("resultImage");
+    const submitBtn = document.getElementById("submitBtn");
+    const downloadLink = document.getElementById("downloadLink");
+
+    let currentBlobUrl = null;
+
+    // ganti base URL kalau API-mu beda host
+    const API_BASE = "https://api.zenzxz.my.id";
+
+    function setStatus(type, message) {
+      statusEl.className = "status " + type;
+      statusEl.innerHTML = message
+        ? '<span class="dot"></span>' + message
+        : "";
+    }
+
+    quoteInput.addEventListener("input", () => {
+      const length = quoteInput.value.length;
+      charCounter.textContent = length + " / " + quoteInput.maxLength;
+    });
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+
+      const text = quoteInput.value.trim();
+
+      if (!text) {
+        setStatus("error", "Isi dulu teks nasihatnya ya.");
+        return;
+      }
+
+      // encode teks ke query param
+      const encoded = encodeURIComponent(text);
+      const url = API_BASE + "/api/maker/ustadz?text=" + encoded;
+
+      submitBtn.disabled = true;
+      setStatus("info", "Lagi dibuatin posternya... bentar ya.");
+      resultEl.style.display = "none";
+      downloadLink.style.display = "none";
+
+      try {
+        const response = await fetch(url, {
+          method: "GET"
+        });
+
+        if (!response.ok) {
+          let errorText = "";
+          try {
+            errorText = await response.text();
+          } catch (_) {}
+          console.error("API error:", response.status, errorText);
+
+          setStatus(
+            "error",
+            "Gagal generate poster. Coba lagi nanti atau cek API / koneksi."
+          );
+          return;
+        }
+
+        const blob = await response.blob();
+
+        if (currentBlobUrl) {
+          URL.revokeObjectURL(currentBlobUrl);
+        }
+
+        const blobUrl = URL.createObjectURL(blob);
+        currentBlobUrl = blobUrl;
+
+        resultImg.src = blobUrl;
+        resultEl.style.display = "flex";
+        downloadLink.href = blobUrl;
+        downloadLink.style.display = "inline-flex";
+
+        setStatus("success", "Berhasil! Poster ustadz siap kamu share 🤍");
+      } catch (err) {
+        console.error(err);
+        setStatus(
+          "error",
+          "Terjadi error saat konek ke server. Coba refresh halaman atau pakai jaringan lain."
+        );
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", handleSubmit);
+  </script>
+</body>
+</html>
